@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Arduino AR.js Receiver</title>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+  </head>
+
+  <body style="margin: 0; overflow: hidden;">
+    
+    <script>
+      AFRAME.registerComponent('arduino-receiver', {
+        schema: {
+          // PASTE YOUR CODESPACE URL HERE
+          serverUrl: {type: 'string', default: 'https://congenial-garbanzo-qr6vpww94qvhjxj-3000.app.github.dev'}
+        },
+
+        init: function() {
+          console.log("Connecting to Cloud...");
+          
+          // Connect to the socket
+          this.socket = io(this.data.serverUrl);
+          
+          // Reference the object (The Cube)
+          const el = this.el;
+
+          this.socket.on('update-ar', (data) => {
+            // TILT LOGIC (Color Change)
+            if (data.tilt === 1) {
+              el.setAttribute('color', '#00E676'); // Green (Upright)
+            } else {
+              el.setAttribute('color', '#D50000'); // Red (Tipped)
+            }
+
+            // SOUND LOGIC (Scale Change)
+            // AR.js markers are small, so we use smaller scale factors (0.5 to 1.5)
+            const s = 0.5 + (data.sound / 100.0);
+            el.object3D.scale.set(s, s, s);
+          });
+        }
+      });
+    </script>
+
+    <a-scene embedded arjs>
+      
+      <a-marker preset="hiro">
+        
+        <a-box 
+          arduino-receiver
+          position="0 0.5 0" 
+          material="color: yellow; opacity: 0.8;">
+        </a-box>
+
+      </a-marker>
+
+      <a-entity camera></a-entity>
+    </a-scene>
+
+  </body>
+</html>
